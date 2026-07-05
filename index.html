@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="A premium, glassmorphic music player built with HTML5, CSS3, and Vanilla JavaScript. Experience seamless transitions, audio visualizer, synced lyrics, and custom playlists.">
+  <title> Yagz - Premium Music Player</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Premium Preloader -->
+  <div id="preloader" class="preloader">
+    <div class="preloader-content">
+      <div class="logo-glow-wrapper">
+        <div class="preloader-logo">
+          <i data-lucide="music-4" class="pulse-icon"></i>
+          <span>Yagz</span>
+        </div>
+        <div class="glow-ring"></div>
+      </div>
+      <div class="loader-eq">
+        <span class="eq-bar bar-1"></span>
+        <span class="eq-bar bar-2"></span>
+        <span class="eq-bar bar-3"></span>
+        <span class="eq-bar bar-4"></span>
+        <span class="eq-bar bar-5"></span>
+      </div>
+      <p class="loader-status">Harmonizing your experience...</p>
+    </div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div class="app-container">
+
+    <!-- Dynamic Background Glow Blobs for Aurora Glassmorphism depth -->
+    <div class="glow-bg">
+      <div class="blob blob-emerald"></div>
+      <div class="blob blob-cyan"></div>
+      <div class="blob blob-navy"></div>
+    </div>
+
+    <!-- Left Sidebar: Navigation & Playlists -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <i data-lucide="music-4" class="logo-icon"></i>
+        <span>YagZ</span>
+      </div>
+
+      <nav class="sidebar-menu">
+        <p class="menu-label">Main</p>
+        <ul class="menu-list">
+          <li class="menu-item active" data-target="home">
+            <a href="#"><i data-lucide="home"></i> <span>Home</span></a>
+          </li>
+          <li class="menu-item" data-target="browse">
+            <a href="#"><i data-lucide="compass"></i> <span>Browse</span></a>
+          </li>
+          <li class="menu-item" data-target="library">
+            <a href="#"><i data-lucide="library"></i> <span>Library</span></a>
+          </li>
+        </ul>
+
+        <p class="menu-label">Categories</p>
+        <ul class="menu-list">
+          <li class="menu-item" data-target="albums">
+            <a href="#"><i data-lucide="disc"></i> <span>Albums</span></a>
+          </li>
+          <li class="menu-item" data-target="artists">
+            <a href="#"><i data-lucide="users"></i> <span>Artists</span></a>
+          </li>
+          <li class="menu-item" data-target="favorites">
+            <a href="#"><i data-lucide="heart"></i> <span>Favorites</span></a>
+          </li>
+          <li class="menu-item" data-target="recently-played">
+            <a href="#"><i data-lucide="history"></i> <span>Recently Played</span></a>
+          </li>
+        </ul>
+
+        <div class="playlist-header-row">
+          <p class="menu-label">Playlists</p>
+          <button id="create-playlist-btn" title="Create Playlist">
+            <i data-lucide="plus"></i>
+          </button>
+        </div>
+        <ul class="menu-list playlist-list" id="sidebar-playlists">
+          <!-- Dynamically populated playlists -->
+        </ul>
+
+        <p class="menu-label">System</p>
+        <ul class="menu-list">
+          <li class="menu-item" data-target="settings">
+            <a href="#"><i data-lucide="settings"></i> <span>Settings</span></a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Theme Switcher & Profile in Sidebar footer -->
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+          <i data-lucide="moon" class="dark-icon"></i>
+          <i data-lucide="sun" class="light-icon hidden"></i>
+          <span>Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+
+      <!-- Header / Search & Profile -->
+      <header class="header">
+        <div class="header-left">
+          <button class="mobile-menu-toggle" id="mobile-toggle" aria-label="Toggle Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="search-bar-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="search-input" placeholder="Search for tracks, artists, albums, or genres..."
+              aria-label="Search">
+            <button id="clear-search" class="clear-search-btn hidden"><i data-lucide="x"></i></button>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button id="desktop-theme-toggle" class="theme-toggle-btn circular-btn" title="Toggle Light/Dark Mode"
+            aria-label="Toggle Theme">
+            <i data-lucide="moon" class="dark-icon"></i>
+            <i data-lucide="sun" class="light-icon hidden"></i>
+          </button>
+          <div class="profile-card">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=YagZUser" alt="Profile" class="profile-img">
+            <span class="profile-name">Guest User</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: Home View -->
+      <section class="view-panel active-view" id="home-view">
+        <!-- Hero Music Player Card -->
+        <div class="hero-card" id="featured-hero">
+          <div class="hero-glow-layer"></div>
+          <div class="hero-layout">
+            <div class="hero-artwork-container">
+              <div class="hero-artwork-glow"></div>
+              <img src="" alt="Album Artwork" class="hero-album-artwork" id="hero-album-artwork">
+            </div>
+
+            <div class="hero-content">
+              <div class="hero-header-tags">
+                <span class="hero-tag">FEATURED TRACK</span>
+                <span class="hero-genre-tag" id="hero-genre-tag">Synthwave</span>
+              </div>
+              <h1 class="hero-title" id="hero-title">Neon Dreams</h1>
+              <p class="hero-artist" id="hero-artist">Aether Wave</p>
+              <p class="hero-album" id="hero-album"><i data-lucide="disc" class="inline-icon"></i> Synthwave Anthology
+              </p>
+              <div class="hero-buttons">
+                <button class="btn btn-primary btn-glow" id="hero-play-btn">
+                  <i data-lucide="play-circle"></i> Play Now
+                </button>
+                <button class="btn btn-outline" id="hero-like-btn">
+                  <i data-lucide="heart"></i> Like Track
+                </button>
+                <button class="btn btn-outline circular-btn-small" id="hero-share-btn" title="Share Track">
+                  <i data-lucide="share-2"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visualizer-container">
+            <div class="visualizer-toolbar">
+              <span class="toolbar-title"><i data-lucide="activity"></i> Visualizer</span>
+              <div class="visualizer-mode-selector">
+                <button class="viz-btn active" data-mode="bars" title="Spectrum Bars"><i
+                    data-lucide="bar-chart-2"></i></button>
+                <button class="viz-btn" data-mode="circle" title="Circular Wave"><i
+                    data-lucide="circle-dot"></i></button>
+                <button class="viz-btn" data-mode="pulse" title="Pulse Ring"><i
+                    data-lucide="circle-dashed"></i></button>
+                <button class="viz-btn" data-mode="wave" title="Waveform"><i data-lucide="git-commit"></i></button>
+              </div>
+            </div>
+            <canvas id="hero-visualizer" class="hero-canvas"></canvas>
+            <div class="hero-visualizer-overlay"></div>
+          </div>
+        </div>
+
+        <!-- Section: Popular Tracks (Music Library) -->
+        <div class="section-container">
+          <div class="section-header">
+            <h2 class="section-title">Music Library</h2>
+            <span class="track-count" id="track-count-badge">11 Tracks Available</span>
+          </div>
+
+          <!-- Glass Cards Container -->
+          <div class="glass-cards-grid" id="main-music-grid">
+            <!-- Dynamically populated song glass cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Browse View -->
+      <section class="view-panel" id="browse-view">
+        <div class="view-header-banner banner-browse">
+          <div class="banner-icon-circle">
+            <i data-lucide="compass"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">EXPLORE</span>
+            <h1 class="banner-title">Browse Genres</h1>
+            <p class="banner-description">Discover sounds across various mood nodes and frequency bands.</p>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="genre-cards-grid" id="genre-grid">
+            <!-- Dynamically generated genre nodes -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Library View -->
+      <section class="view-panel" id="library-view">
+        <div class="view-header-banner banner-library">
+          <div class="banner-icon-circle">
+            <i data-lucide="library"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">COLLECTION</span>
+            <h1 class="banner-title">Library Index</h1>
+            <p class="banner-description">Your personalized audio node grid. Access all tracks instantly.</p>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="stats-row">
+            <div class="stat-card glass-card">
+              <span class="stat-value" id="stats-total-tracks">0</span>
+              <span class="stat-label">Total Tracks</span>
+            </div>
+            <div class="stat-card glass-card">
+              <span class="stat-value" id="stats-total-playlists">0</span>
+              <span class="stat-label">Playlists</span>
+            </div>
+            <div class="stat-card glass-card">
+              <span class="stat-value" id="stats-total-favorites">0</span>
+              <span class="stat-label">Favorites</span>
+            </div>
+          </div>
+
+          <div class="section-header" style="margin-top: 30px;">
+            <h2 class="section-title">All Audio Nodes</h2>
+          </div>
+
+          <!-- Library Glass Cards -->
+          <div class="glass-cards-grid" id="library-music-grid">
+            <!-- Dynamically populated cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Albums View -->
+      <section class="view-panel" id="albums-view">
+        <div class="view-header-banner banner-albums">
+          <div class="banner-icon-circle">
+            <i data-lucide="disc"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">COLLECTION</span>
+            <h1 class="banner-title">Albums</h1>
+            <p class="banner-description">Studio albums and curated compilation releases.</p>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="glass-cards-grid" id="albums-grid">
+            <!-- Dynamically populated album cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Artists View -->
+      <section class="view-panel" id="artists-view">
+        <div class="view-header-banner banner-artists">
+          <div class="banner-icon-circle">
+            <i data-lucide="users"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">COLLECTION</span>
+            <h1 class="banner-title">Artists</h1>
+            <p class="banner-description">The sound architects and waveform composers behind Aether.</p>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="artists-cards-grid" id="artists-grid">
+            <!-- Dynamically populated artist bio cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Favorites / Liked Songs View -->
+      <section class="view-panel" id="favorites-view">
+        <div class="view-header-banner banner-liked">
+          <div class="banner-icon-circle">
+            <i data-lucide="heart" class="heart-pulse-icon"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">PLAYLIST</span>
+            <h1 class="banner-title">Liked Songs</h1>
+            <p class="banner-description" id="liked-songs-count">0 songs</p>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="glass-cards-grid" id="liked-music-grid">
+            <!-- Liked songs will be loaded here as glass cards -->
+          </div>
+          <div class="empty-state hidden" id="liked-empty">
+            <i data-lucide="heart" class="empty-icon"></i>
+            <h3>No favorites locked in yet</h3>
+            <p>Tap the favorite heart button on any track card to anchor it in this collection.</p>
+            <button class="btn btn-primary" onclick="window.app.switchView('home')">Browse Music</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: Playlist Details View -->
+      <section class="view-panel" id="playlist-view">
+        <div class="view-header-banner banner-playlist">
+          <div class="banner-icon-circle playlist-banner-circle">
+            <i data-lucide="music-2"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">PLAYLIST</span>
+            <div class="playlist-title-editor-wrapper">
+              <h1 class="banner-title" id="playlist-title-display">My Playlist</h1>
+              <button id="rename-playlist-btn" class="rename-btn" title="Rename Playlist"><i
+                  data-lucide="edit-3"></i></button>
+            </div>
+            <p class="banner-description" id="playlist-meta-display">0 songs</p>
+          </div>
+          <div class="playlist-banner-actions">
+            <button id="delete-playlist-btn" class="delete-playlist-btn" title="Delete Playlist">
+              <i data-lucide="trash-2"></i> Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="section-header">
+            <h2 class="section-title">Playlist Nodes</h2>
+            <span class="track-count" style="font-size:0.75rem;">Drag/use options to re-arrange</span>
+          </div>
+
+          <!-- Playlist Cards Container -->
+          <div class="glass-cards-grid" id="playlist-music-grid">
+            <!-- Playlist songs loaded here -->
+          </div>
+
+          <div class="empty-state hidden" id="playlist-empty">
+            <i data-lucide="plus-circle" class="empty-icon"></i>
+            <h3>This playlist is empty</h3>
+            <p>Add songs from the home dashboard or search results using the card options menu.</p>
+            <button class="btn btn-primary" onclick="window.app.switchView('home')">Add Tracks</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: Recently Played View -->
+      <section class="view-panel" id="recently-played-view">
+        <div class="view-header-banner banner-recent">
+          <div class="banner-icon-circle">
+            <i data-lucide="history"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">TIMELINE</span>
+            <h1 class="banner-title">Recently Played</h1>
+            <p class="banner-description">Your audio playback node history. Quickly jump back into past tracks.</p>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="glass-cards-grid" id="recent-music-grid">
+            <!-- Recently played glass cards -->
+          </div>
+          <div class="empty-state hidden" id="recent-empty">
+            <i data-lucide="clock" class="empty-icon"></i>
+            <h3>Timeline is blank</h3>
+            <p>Start listening to tracks and your playback history will be compiled here automatically.</p>
+            <button class="btn btn-primary" onclick="window.app.switchView('home')">Start Listening</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 9: Settings View -->
+      <section class="view-panel" id="settings-view">
+        <div class="view-header-banner banner-settings">
+          <div class="banner-icon-circle">
+            <i data-lucide="settings"></i>
+          </div>
+          <div class="banner-content">
+            <span class="banner-tag">SYSTEM</span>
+            <h1 class="banner-title">System Settings</h1>
+            <p class="banner-description">Configure the visual and audio rendering parameters of your YagZ node.</p>
+          </div>
+        </div>
+
+        <div class="section-container">
+          <div class="settings-container glass-card">
+
+            <div class="settings-group">
+              <h3><i data-lucide="palette"></i> Interface Styling</h3>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <span class="setting-name">Visual Theme Mode</span>
+                  <span class="setting-desc">Switch between the default Deep Navy dark layout and light Frost
+                    theme.</span>
+                </div>
+                <div class="setting-control">
+                  <select id="settings-theme-select" class="form-select">
+                    <option value="dark">Dark Theme (Aurora Navy)</option>
+                    <option value="light">Light Theme (Frost White)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3><i data-lucide="sliders"></i> Audio Node Configuration</h3>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <span class="setting-name">Equalizer Sample Rate</span>
+                  <span class="setting-desc">Adjust frequency resolution of the Web Audio analysis. High settings
+                    require more GPU.</span>
+                </div>
+                <div class="setting-control">
+                  <select id="settings-fft-select" class="form-select">
+                    <option value="128">Fast (128 Bands)</option>
+                    <option value="256" selected>Balanced (256 Bands)</option>
+                    <option value="512">Ultra Detail (512 Bands)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <span class="setting-name">Audio Quality Preset</span>
+                  <span class="setting-desc">Switch between High Fidelity FLAC-stream and bandwidth saving presets
+                    (mocked).</span>
+                </div>
+                <div class="setting-control">
+                  <select id="settings-quality-select" class="form-select">
+                    <option value="flac">Hi-Res FLAC (24-bit / 96kHz)</option>
+                    <option value="high" selected>High HQ (320kbps MP3)</option>
+                    <option value="low">Standard (128kbps AAC)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3><i data-lucide="activity"></i> Visualizer Presets</h3>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <span class="setting-name">Visualizer rendering style</span>
+                  <span class="setting-desc">Choose the default wave rendering algorithm for Aether's dashboard.</span>
+                </div>
+                <div class="setting-control">
+                  <select id="settings-viz-select" class="form-select">
+                    <option value="bars">Spectrum Columns</option>
+                    <option value="circle">Circular Wave</option>
+                    <option value="pulse">Bass Pulse Ring</option>
+                    <option value="wave">Oscilloscope Waveform</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3><i data-lucide="database"></i> Cache & Memory Storage</h3>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <span class="setting-name">Clear Liked & Custom Playlists</span>
+                  <span class="setting-desc">Wipes all Local Storage data, resetting custom playlists and
+                    favorites.</span>
+                </div>
+                <div class="setting-control">
+                  <button id="settings-clear-btn" class="btn btn-outline"
+                    style="color:var(--accent-secondary); border-color: rgba(244,63,94,0.3)">
+                    <i data-lucide="trash-2"></i> Wipe Storage Data
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Right Sidebar: Currently Playing Detail, Queue, Lyrics & Recommended -->
+    <aside class="right-panel" id="right-panel">
+      <div class="right-panel-header">
+        <h3>Now Playing</h3>
+        <button class="close-right-panel" id="close-right-panel" title="Close Panel">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Right Panel Accordions/Scroll Sections Flow -->
+      <div class="right-panel-scroll-flow">
+
+        <!-- Section A: Cover Art Details & Mini Viz -->
+        <div class="now-playing-detail">
+          <div class="detail-album-wrapper">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" class="detail-album-art" id="detail-album-art" style="width:100%;height:100%;border-radius:16px;display:block;">
+              <defs>
+                <linearGradient id="dtg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0B1E30"/>
+                  <stop offset="100%" stop-color="#0B2A2A"/>
+                </linearGradient>
+                <linearGradient id="dwg" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#00CFFF" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#00D4A3" stop-opacity="0.65"/>
+                </linearGradient>
+              </defs>
+              <rect width="180" height="180" rx="16" fill="url(#dtg)"/>
+              <path d="M10 115 Q28 90 46 115 Q64 140 82 115 Q100 90 118 115 Q136 140 154 115 Q162 102 170 115" stroke="url(#dwg)" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M10 135 Q28 110 46 135 Q64 160 82 135 Q100 110 118 135 Q136 160 154 135 Q162 122 170 135" stroke="url(#dwg)" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>
+              <path d="M10 95 Q28 70 46 95 Q64 120 82 95 Q100 70 118 95 Q136 120 154 95 Q162 82 170 95" stroke="url(#dwg)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.3"/>
+              <g transform="translate(52, 22)" opacity="0.92">
+                <rect x="28" y="0" width="6" height="36" rx="3" fill="#00CFFF"/>
+                <rect x="28" y="0" width="24" height="6" rx="3" fill="#00CFFF"/>
+                <ellipse cx="22" cy="39" rx="12" ry="7.5" fill="#00D4A3"/>
+                <rect x="52" y="10" width="5" height="30" rx="2.5" fill="#00CFFF" opacity="0.75"/>
+                <ellipse cx="47" cy="44" rx="10" ry="6.5" fill="#00D4A3" opacity="0.75"/>
+              </g>
+              <circle cx="148" cy="32" r="9" fill="#00CFFF" opacity="0.35"/>
+              <circle cx="148" cy="32" r="4.5" fill="#00CFFF" opacity="0.75"/>
+              <circle cx="30" cy="28" r="5" fill="#00D4A3" opacity="0.25"/>
+            </svg>
+            <div class="vinyl-record" id="vinyl-record">
+              <div class="vinyl-center"></div>
+            </div>
+          </div>
+
+          <div class="detail-meta">
+            <h2 class="detail-title" id="detail-title">YagZ Player</h2>
+            <p class="detail-artist" id="detail-artist">Select a track to play</p>
+          </div>
+
+          <!-- Mini Visualizer for the song info -->
+          <div class="detail-visualizer-container">
+            <canvas id="detail-visualizer"></canvas>
+          </div>
+        </div>
+
+        <!-- Section B: Queue list -->
+        <div class="panel-section glass-card" id="panel-queue-section">
+          <div class="panel-section-header">
+            <h4><i data-lucide="list-music"></i> Play Queue</h4>
+            <span class="queue-length" id="queue-length-badge">0 tracks</span>
+          </div>
+          <div class="queue-list-container" id="queue-tracks-list">
+            <!-- Queue tracks dynamically filled here -->
+          </div>
+        </div>
+
+        <!-- Section C: Synced Lyrics Section -->
+        <div class="lyrics-container">
+          <div class="lyrics-header">
+            <h4><i data-lucide="quote"></i> Synced Lyrics</h4>
+            <span class="sync-badge"><i data-lucide="refresh-cw" class="spin-icon"></i> Live Sync</span>
+          </div>
+          <div class="lyrics-body" id="lyrics-body">
+            <!-- Lyrics lines go here -->
+            <p class="lyrics-placeholder">No lyrics loaded.</p>
+          </div>
+        </div>
+
+        <!-- Section D: Recommended Songs -->
+        <div class="panel-section glass-card" id="panel-recommend-section">
+          <div class="panel-section-header">
+            <h4><i data-lucide="sparkles"></i> Recommendations</h4>
+          </div>
+          <div class="recommend-list-container" id="recommend-tracks-list">
+            <!-- Recommended tracks -->
+          </div>
+        </div>
+
+        <!-- Section E: Artist & Album Bio Details -->
+        <div class="panel-section glass-card" id="panel-credits-section">
+          <div class="panel-section-header">
+            <h4><i data-lucide="info"></i> Artist & Album Notes</h4>
+          </div>
+          <div class="credits-body">
+            <p class="credits-field"><strong>Album:</strong> <span id="credits-album-name">-</span></p>
+            <p class="credits-field"><strong>Genre:</strong> <span id="credits-genre-name">-</span></p>
+            <p class="credits-field"><strong>Architect Profile:</strong> <span id="credits-artist-bio">Architect
+                composing electronic and ambient frequencies.</span></p>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Bottom Music Control Bar -->
+  <footer class="player-bar">
+
+    <!-- Left: Track Details -->
+    <div class="player-track-info">
+      <div class="player-cover-wrapper">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" class="player-album-art" id="player-album-art" style="width:52px;height:52px;border-radius:8px;display:block;">
+          <defs>
+            <linearGradient id="ptg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0B1E30"/>
+              <stop offset="100%" stop-color="#0B2A2A"/>
+            </linearGradient>
+            <linearGradient id="pwg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00CFFF" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#00D4A3" stop-opacity="0.6"/>
+            </linearGradient>
+          </defs>
+          <rect width="60" height="60" rx="8" fill="url(#ptg)"/>
+          <path d="M4 38 Q10 30 16 38 Q22 46 28 38 Q34 30 40 38 Q46 46 52 38 Q55 34 58 38" stroke="url(#pwg)" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M4 44 Q10 36 16 44 Q22 52 28 44 Q34 36 40 44 Q46 52 52 44 Q55 40 58 44" stroke="url(#pwg)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+          <g transform="translate(17, 8)" opacity="0.9">
+            <rect x="10" y="0" width="2" height="12" rx="1" fill="#00CFFF"/>
+            <rect x="10" y="0" width="8" height="2" rx="1" fill="#00CFFF"/>
+            <ellipse cx="8" cy="13" rx="4" ry="2.5" fill="#00D4A3"/>
+          </g>
+          <circle cx="48" cy="12" r="3" fill="#00CFFF" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="player-meta">
+        <div class="player-title-scroller">
+          <span class="player-title" id="player-title">Not Playing</span>
+        </div>
+        <span class="player-artist" id="player-artist">Select a track</span>
+      </div>
+      <button class="icon-btn player-like-btn" id="player-like-btn" title="Like Song">
+        <i data-lucide="heart"></i>
+      </button>
+    </div>
+
+    <!-- Center: Playback Controls & Progress Timeline -->
+    <div class="player-controls-container">
+      <div class="player-buttons">
+        <button class="icon-btn player-ctrl-btn" id="shuffle-btn" title="Shuffle Mode">
+          <i data-lucide="shuffle"></i>
+        </button>
+        <button class="icon-btn player-ctrl-btn" id="prev-btn" title="Previous Track">
+          <i data-lucide="skip-back"></i>
+        </button>
+        <button class="icon-btn player-play-btn" id="play-btn" title="Play">
+          <i data-lucide="play" class="play-icon"></i>
+          <i data-lucide="pause" class="pause-icon hidden"></i>
+        </button>
+        <button class="icon-btn player-ctrl-btn" id="next-btn" title="Next Track">
+          <i data-lucide="skip-forward"></i>
+        </button>
+        <button class="icon-btn player-ctrl-btn" id="repeat-btn" title="Repeat Mode">
+          <i data-lucide="repeat"></i>
+        </button>
+      </div>
+
+      <div class="player-timeline">
+        <span class="time-stamp" id="current-time">0:00</span>
+        <div class="progress-bar-wrapper" id="progress-container">
+          <div class="progress-bar" id="progress-bar">
+            <div class="progress-handle"></div>
+          </div>
+        </div>
+        <span class="time-stamp" id="total-duration">0:00</span>
+      </div>
+    </div>
+
+    <!-- Right: Volume, Playback Speed & Layout Toggles -->
+    <div class="player-extra-controls">
+
+      <!-- Playback Speed Control -->
+      <div class="speed-control-wrapper">
+        <button class="icon-btn text-btn-small" id="speed-toggle-btn" title="Playback Speed">
+          1.0x
+        </button>
+        <div class="speed-dropdown glass-card" id="speed-dropdown">
+          <ul class="speed-list">
+            <li class="speed-item" data-rate="0.5">0.5x</li>
+            <li class="speed-item" data-rate="0.75">0.75x</li>
+            <li class="speed-item active" data-rate="1.0">1.0x</li>
+            <li class="speed-item" data-rate="1.25">1.25x</li>
+            <li class="speed-item" data-rate="1.5">1.5x</li>
+            <li class="speed-item" data-rate="2.0">2.0x</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="lyrics-toggle-btn" title="Show Lyrics / Now Playing Panel">
+        <i data-lucide="music-2"></i>
+      </button>
+
+      <div class="volume-control-wrapper">
+        <button class="icon-btn" id="volume-mute-btn" title="Mute/Unmute">
+          <i data-lucide="volume-2" id="volume-icon"></i>
+        </button>
+        <div class="volume-slider-container" id="volume-container">
+          <div class="volume-bar" id="volume-bar">
+            <div class="volume-handle"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="fullscreen-btn" title="Toggle Fullscreen View">
+        <i data-lucide="maximize-2"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal: Create Playlist -->
+  <div class="modal" id="playlist-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3 id="playlist-modal-title">Create Playlist</h3>
+        <button class="modal-close" id="modal-close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <form id="playlist-form">
+        <div class="form-group">
+          <label for="playlist-name">Playlist Name</label>
+          <input type="text" id="playlist-name" placeholder="Enter playlist name..." maxlength="25" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-glow" id="playlist-modal-submit">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dropdown Options Menu for Tracks -->
+  <div class="dropdown-menu" id="track-dropdown">
+    <ul class="dropdown-list">
+      <li class="dropdown-item" id="drop-play"><i data-lucide="play"></i> <span>Play Track</span></li>
+      <li class="dropdown-item" id="drop-like"><i data-lucide="heart"></i> <span>Like Track</span></li>
+      <li class="dropdown-item parent-item" id="drop-playlist-trigger">
+        <i data-lucide="list-music"></i> <span>Add to Playlist</span>
+        <i data-lucide="chevron-right" class="arrow-right"></i>
+        <ul class="submenu" id="drop-playlists-submenu">
+          <!-- Custom playlists dynamically populated -->
+        </ul>
+      </li>
+      <li class="dropdown-item" id="drop-queue"><i data-lucide="circle-ellipsis"></i> <span>Add to Queue</span></li>
+      <li class="dropdown-item" id="drop-move-up"><i data-lucide="arrow-up"></i> <span>Move Up in Playlist</span></li>
+      <li class="dropdown-item" id="drop-move-down"><i data-lucide="arrow-down"></i> <span>Move Down in Playlist</span>
+      </li>
+      <li class="dropdown-item" id="drop-remove-playlist" style="color:var(--accent-secondary)"><i
+          data-lucide="trash-2"></i> <span>Remove from Playlist</span></li>
+    </ul>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Audio Element -->
+  <audio id="audio-player" crossorigin="anonymous"></audio>
+
+  <!-- JS Controller -->
+  <script src="script.js"></script>
+</body>
+
+</html>
